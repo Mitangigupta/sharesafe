@@ -727,7 +727,7 @@
           label: `Manual Box #${manualRedactions.length + 1}`
         };
         manualRedactions.push(newRedaction);
-        selectedManualId = newRedaction.id;
+        selectedManualId = null;
         renderManualBoxes();
         renderManualList();
         updateUndoRedoUI();
