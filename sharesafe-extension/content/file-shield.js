@@ -262,12 +262,12 @@
 
             <!-- Spacious Preview Viewport -->
             <div id="ssPreviewViewport" style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px; overflow: hidden; flex: 1; min-height: 220px; display: flex; align-items: center; justify-content: center; position: relative; user-select: none; box-sizing: border-box;">
-              <!-- Inner stage ensures img, drawingLayer, and rubberBand share exact (0,0) origin -->
-              <div id="ssPreviewStage" style="position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
-                <img id="ssPreviewImg" src="${currentScan.preview_data_url || ''}" alt="Redacted Preview" style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; border-radius: 6px;" />
+              <!-- Shrink-wrapped stage: img, drawingLayer, and rubberBand share exact rendered image bounds -->
+              <div id="ssPreviewStage" style="position: relative; display: inline-block; max-width: 100%; max-height: 100%; line-height: 0;">
+                <img id="ssPreviewImg" src="${currentScan.preview_data_url || ''}" alt="Redacted Preview" style="display: block; max-width: 100%; max-height: 360px; width: auto; height: auto; pointer-events: none; border-radius: 6px;" />
                 
                 <!-- Drawing & Selection Interaction Layer -->
-                <div id="ssDrawingLayer" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 15;">
+                <div id="ssDrawingLayer" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 15;">
                   <!-- Manual redaction boxes placed here -->
                 </div>
 
@@ -634,55 +634,32 @@
         }
       }
 
-      const elemW = rect.width;
-      const elemH = rect.height;
+      const renderW = rect.width || natW;
+      const renderH = rect.height || natH;
+      const scaleX = natW / renderW;
+      const scaleY = natH / renderH;
 
-      if (!elemW || !elemH) {
-        return { natW, natH, renderW: natW, renderH: natH, offsetX: 0, offsetY: 0, scale: 1, rect };
-      }
-
-      const imgAspect = natW / natH;
-      const elemAspect = elemW / elemH;
-
-      let renderW, renderH, offsetX, offsetY;
-      if (elemAspect > imgAspect) {
-        renderH = elemH;
-        renderW = elemH * imgAspect;
-        offsetX = (elemW - renderW) / 2;
-        offsetY = 0;
-      } else {
-        renderW = elemW;
-        renderH = elemW / imgAspect;
-        offsetX = 0;
-        offsetY = (elemH - renderH) / 2;
-      }
-
-      const scale = natW / renderW;
-      return { natW, natH, elemW, elemH, renderW, renderH, offsetX, offsetY, scale, rect };
+      return { natW, natH, renderW, renderH, scaleX, scaleY, rect };
     }
 
     function clientPointToNative(clientX, clientY) {
       const geom = getImageRenderGeometry();
-      const relX = clientX - geom.rect.left - geom.offsetX;
-      const relY = clientY - geom.rect.top - geom.offsetY;
-
-      const clampedX = Math.max(0, Math.min(geom.renderW, relX));
-      const clampedY = Math.max(0, Math.min(geom.renderH, relY));
+      const relX = Math.max(0, Math.min(geom.renderW, clientX - geom.rect.left));
+      const relY = Math.max(0, Math.min(geom.renderH, clientY - geom.rect.top));
 
       return {
-        x: clampedX * geom.scale,
-        y: clampedY * geom.scale
+        x: relX * geom.scaleX,
+        y: relY * geom.scaleY
       };
     }
 
     function nativeBboxToScreen(bbox) {
       const geom = getImageRenderGeometry();
-      const screenScale = 1 / geom.scale;
       return {
-        left: geom.offsetX + bbox[0] * screenScale,
-        top: geom.offsetY + bbox[1] * screenScale,
-        width: bbox[2] * screenScale,
-        height: bbox[3] * screenScale
+        left: bbox[0] / geom.scaleX,
+        top: bbox[1] / geom.scaleY,
+        width: bbox[2] / geom.scaleX,
+        height: bbox[3] / geom.scaleY
       };
     }
 
