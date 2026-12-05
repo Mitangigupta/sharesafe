@@ -262,15 +262,18 @@
 
             <!-- Spacious Preview Viewport -->
             <div id="ssPreviewViewport" style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px; overflow: hidden; flex: 1; min-height: 220px; display: flex; align-items: center; justify-content: center; position: relative; user-select: none; box-sizing: border-box;">
-              <img id="ssPreviewImg" src="${currentScan.preview_data_url || ''}" alt="Redacted Preview" style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; border-radius: 6px;" />
-              
-              <!-- Drawing & Selection Interaction Layer -->
-              <div id="ssDrawingLayer" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 15;">
-                <!-- Manual redaction boxes placed here -->
-              </div>
+              <!-- Inner stage ensures img, drawingLayer, and rubberBand share exact (0,0) origin -->
+              <div id="ssPreviewStage" style="position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+                <img id="ssPreviewImg" src="${currentScan.preview_data_url || ''}" alt="Redacted Preview" style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; border-radius: 6px;" />
+                
+                <!-- Drawing & Selection Interaction Layer -->
+                <div id="ssDrawingLayer" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 15;">
+                  <!-- Manual redaction boxes placed here -->
+                </div>
 
-              <!-- Rubberband Rectangle -->
-              <div id="ssRubberBand" style="display: none; position: absolute; border: 2px dashed #0F172A; background: rgba(15, 23, 42, 0.16); pointer-events: none; z-index: 25; border-radius: 2px;"></div>
+                <!-- Rubberband Rectangle -->
+                <div id="ssRubberBand" style="display: none; position: absolute; border: 2px dashed #0F172A; background: rgba(15, 23, 42, 0.16); pointer-events: none; z-index: 25; border-radius: 2px;"></div>
+              </div>
 
               <!-- Updating Spinner -->
               <div id="ssPreviewLoading" style="display: none; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(248, 250, 252, 0.9); backdrop-filter: blur(2px); flex-direction: column; align-items: center; justify-content: center; font-size: 12px; color: #0F172A; font-weight: 500; gap: 8px; z-index: 30;">
@@ -804,9 +807,9 @@
           top: ${screen.top}px;
           width: ${screen.width}px;
           height: ${screen.height}px;
-          background: #000000;
-          border: 1.5px solid ${isSelected ? "#C65A4A" : "#333333"};
-          box-shadow: ${isSelected ? "0 0 0 2px #C65A4A, 0 2px 8px rgba(198, 90, 74, 0.45)" : "none"};
+          background: rgba(0, 0, 0, 0.01);
+          border: ${isSelected ? "2px solid #C65A4A" : "1px dashed rgba(255, 255, 255, 0.35)"};
+          box-shadow: ${isSelected ? "0 0 0 2px rgba(198, 90, 74, 0.35)" : "none"};
           pointer-events: auto;
           cursor: pointer;
           z-index: 20;
