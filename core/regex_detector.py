@@ -150,7 +150,7 @@ class SensitiveDetector:
             'name_prefixed': re.compile(
                 r'(?i)\b(?:patient(?:\s+name)?|resident(?:\s+name)?|name\s*/\s*resident|cardholder(?:\s+name)?|customer(?:\s+name)?|client(?:\s+name)?|employee(?:\s+name)?|member(?:\s+name)?|(?:full\s+)?name|attending(?:\s+(?:care\s+)?physician|\s+doctor)?|physician|doctor|care\s+provider|surgeon|author|signed\s+by|prepared\s+by|approved\s+by|individual)\s*[:\-]\s*'
                 r'([A-Z][a-zA-Z\'.]+(?:\s+[A-Z][a-zA-Z\'.]+){0,3}?(?:,\s*M\.?D\.?|,\s*D\.?O\.?|,\s*M\.?B\.?B\.?S\.?|,\s*Ph\.?D\.?)?)'
-                r'(?=\s+(?:invoice|date|email|phone|ssn|department|dept|age|sex|dob|gender|mrn|account|id\b|no\b|ref\b|\$|\d|#|status|balance|amount)|$|[,\n;\r])'
+                r'(?=\s+(?:invoice|date|email|phone|ssn|department|dept|age|sex|dob|gender|mrn|account|id\b|no\b|ref\b|\$|\d|#|status|balance|amount)|\s*\(|\s+-|$|[,\n;\r])'
             ),
             'name_honorific': re.compile(
                 r'\b(?:Mr\.?|Mrs\.?|Ms\.?|Miss|Dr\.?|Prof\.?|Rev\.?|Hon\.?|Shri|Smt)\s+([A-Z][a-zA-Z\'.]+(?:\s+[A-Z][a-zA-Z\'.]+){1,3})\b'
@@ -195,7 +195,7 @@ class SensitiveDetector:
             'nino': re.compile(r'\b([A-CEGHJ-PR-TW-ZQ]{2}\s*\d{2}\s*\d{2}\s*\d{2}\s*[A-D])\b'),
             'sin': re.compile(r'(?i)\b(?:sin\b|social\s*insurance(?:\s*no\.?|\s*number)?)\s*[:\-]?\s*(\d{3}[-\s]\d{3}[-\s]\d{3})\b'),
             'driver_license': re.compile(r"(?i)\b(?:(?:state\s*)?driver(?:'?s)?\s*licen(?:se|ce)|dl\s*#|dl\s*no\.?)\s*[:\-]?\s*([A-Za-z0-9\-]{5,18})\b"),
-            'dob': re.compile(r'\b(?:DOB|Date\s*of\s*Birth|Year\s*of\s*Birth|जन्म\s*तिथि)\s*[:\-]?\s*(\d{1,2}[/\-.]\d{1,2}[/\-.]\d{2,4}|\d{4})\b', re.IGNORECASE),
+            'dob': re.compile(r'\b(?:DOB|Date\s*of\s*Birth|Year\s*of\s*Birth|जन्म\s*तिथि)\s*[:\-]?\s*(\d{1,2}[/\-.]\d{1,2}[/\-.]\d{2,4}|\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{4}|(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+\d{4}|\d{4})\b', re.IGNORECASE),
 
             # --- Financial Information ---
             'card_spaced': re.compile(r'\b(?:\d{4}[\s-]){3}\d{1,4}\b'),
@@ -207,7 +207,7 @@ class SensitiveDetector:
             'bank_routing': re.compile(r'(?i)\b(?:routing\s*(?:#|no\.?|number)|aba\s*(?:#|no\.?|routing)|transit\s*#)\s*[:\-]?\s*(\d{9})\b'),
             'bank_sort_code': re.compile(r'(?i)\b(?:sort\s*code|bank\s*code)\s*[:\-]?\s*(\d{2}[-\s]\d{2}[-\s]\d{2})\b'),
             'bank_ifsc': re.compile(r'\b([A-Z]{4}0[A-Z0-9]{6})\b'),
-            'bank_account': re.compile(r'(?i)\b(?:bank\s*account(?:\s*#|\s*no\.?|\s*num)?|account\s*number|checking\s*account|savings\s*account|a/c\s*(?:no\.?|#)|acc\s*#)\s*[:\-]?\s*([0-9\s-]{8,20})\b'),
+            'bank_account': re.compile(r'(?i)\b(?:bank\s*account(?:\s*#|\s*no\.?|\s*num)?|account\s*number|checking\s*account|savings\s*account|a/c\s*(?:no\.?|#)|acc\s*#)(?:\s*\([^)\n]{1,20}\))?\s*[:\-]?\s*([0-9\s-]{8,20})\b'),
             'upi_vpa': re.compile(r'\b[a-zA-Z0-9.\-_]{2,64}@(oksbi|okhdfcbank|okaxis|okicici|paytm|ybl|ibl|axl|upi|sbi|hdfcbank|icici|kotak|barodampay|postbank|federal|idfcbank|indus|airtel|gpay|apl)\b', re.IGNORECASE),
             'payment_txn': re.compile(r'(?i)\b(?:transaction\s*(?:id|#|ref(?:erence)?)|txn\s*(?:id|#|ref(?:erence)?)|payment\s*(?:ref(?:erence)?|id|#)|utr\s*(?:number|no\.?)|wire\s*ref(?:erence)?)\s*[:\-#]?\s*([A-Za-z0-9\-_]{8,32})\b'),
             'swift_bic': re.compile(r'(?i)\b(?:swift|bic)(?:\s*(?:code|id|no\.?))?\s*[:\-]?\s*([A-Z]{6}[A-Z0-9]{2}(?:[A-Z0-9]{3})?)\b'),
@@ -1365,9 +1365,6 @@ class SensitiveDetector:
                 if is_overlapping(span[0], span[1]) or is_calendar_date(val):
                     continue
                 ten_digits = clean_digits[-10:]
-                if len(set(ten_digits)) <= 2 or ten_digits in ('1234567890', '0123456789'):
-                    continue
-
                 window = text[max(0, span[0]-35) : min(len(text), span[1]+35)].lower()
                 if re.search(r'(?:rs\.?|inr|usd|\$|€|₹|bytes|kb|mb|gb|px|pt|fps|mhz)\s*$', text[max(0, span[0]-10):span[0]].lower()):
                     continue
@@ -1375,6 +1372,9 @@ class SensitiveDetector:
                 has_phone_context = bool(re.search(r'(?:phone|tel|mobile|call|ph\b|cell|contact|fax|whatsapp|mob|helpline|संपर्क)', window))
                 has_91_prefix = val.strip().startswith('+91') or (clean_digits.startswith('91') and len(clean_digits) == 12)
                 is_formatted = bool(re.search(r'[\s-]', val.strip().lstrip('+91').strip()))
+
+                if (len(set(ten_digits)) <= 2 and not (has_91_prefix and has_phone_context)) or ten_digits in ('1234567890', '0123456789'):
+                    continue
 
                 if has_91_prefix or has_phone_context or is_formatted:
                     seen_spans.add(span)

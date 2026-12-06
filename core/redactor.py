@@ -220,15 +220,18 @@ class DocumentRedactor:
             val_clean = val.strip()
             if not val_clean or val_clean in ('[face detected]', '[QR]'):
                 continue
+            style = str(r.get('style', 'blackout')).lower()
             masked = r.get('masked')
-            if masked and isinstance(masked, str) and masked.strip() and masked.strip() != val_clean:
+            if style == 'blur' and masked and isinstance(masked, str) and masked.strip() and masked.strip() != val_clean:
                 repl = masked.strip()
             else:
-                label = str(r.get('label', 'REDACTED')).upper().replace(' ', '_')[:16]
-                repl = f"[REDACTED:{label}]"
+                repl = "[REDACTED]"
             pairs[val_clean] = repl
             if val != val_clean:
                 pairs[val] = repl
+            if r.get('label') in ('name', 'attending_physician', 'email', 'Person Name', 'Patient Name', 'Resident Name', 'Cardholder Name', 'Employee Name', 'Attending Physician Name', 'Email Address') or r.get('type') in ('name', 'attending_physician', 'email'):
+                pairs.setdefault(val_clean.upper(), repl)
+                pairs.setdefault(val_clean.lower(), repl)
 
         return sorted(pairs.items(), key=lambda kv: len(kv[0]), reverse=True)
 

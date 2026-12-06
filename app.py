@@ -1357,6 +1357,8 @@ def auto_redact_attachment():
             'file_name': display_name,
             'file_size': os.path.getsize(target_path),
             'is_pdf': is_pdf,
+            'format_category': format_category,
+            'default_style': default_style,
             'page_count': len(page_previews),
             'pages': page_previews,
             'total_findings': len(detections),
@@ -1389,14 +1391,66 @@ def update_attachment_redactions(session_id):
     output_dir = SessionManager.get_session_output_dir(session_id)
     info_path = os.path.join(upload_dir, 'session_info.json')
 
-    if not os.path.exists(info_path):
-        return jsonify({'success': False, 'error': 'Session expired or not found.'}), 404
+    data = request.get_json() or {}
 
-    try:
+    if not os.path.exists(info_path):
+        file_b64 = data.get('file_base64')
+        if not file_b64:
+            return jsonify({'success': False, 'error': 'Session expired or not found.'}), 404
+
+        # Stateless serverless recovery: reconstruct session file on this worker
+        import base64 as _b64
+        display_name = os.path.basename(data.get('file_name') or 'attachment.bin')
+        ext = display_name.rsplit('.', 1)[-1].lower() if '.' in display_name else ''
+        if ext not in Config.ALLOWED_EXTENSIONS:
+            return jsonify({'success': False, 'error': f'Unsupported file format .{ext}.'}), 400
+
+        raw_b64 = file_b64.split(',', 1)[1] if ',' in file_b64 else file_b64
+        try:
+            file_bytes = _b64.b64decode(raw_b64)
+        except Exception:
+            return jsonify({'success': False, 'error': 'Invalid file payload for session recovery.'}), 400
+
+        safe_filename = f"attach_{uuid.uuid4().hex[:8]}.{ext}"
+        target_path = os.path.join(upload_dir, safe_filename)
+        with open(target_path, 'wb') as tf:
+            tf.write(file_bytes)
+
+        is_valid, val_err = validate_file_content(target_path, ext)
+        if not is_valid:
+            SessionManager.purge_session(session_id)
+            return jsonify({'success': False, 'error': val_err}), 400
+
+        format_category = data.get('format_category') or get_format_category(target_path)
+        is_pdf = bool(data.get('is_pdf')) if data.get('is_pdf') is not None else (format_category == 'pdf')
+        detections = data.get('detections')
+        if detections is None:
+            scan_res = scanner.scan_file(target_path, upload_dir, original_filename=display_name)
+            detections = scan_res.get('detections', [])
+            is_pdf = scan_res.get('is_pdf', is_pdf)
+            format_category = scan_res.get('format_category', format_category)
+
+        default_style = (data.get('default_style') or 'blackout').lower()
+        if default_style not in ['blackout', 'blur', 'pixelate', 'whiteout', 'stamp']:
+            default_style = 'blackout'
+
+        session_info = {
+            'session_id': session_id,
+            'file_name': display_name,
+            'is_pdf': is_pdf,
+            'format_category': format_category,
+            'original_path': target_path,
+            'output_dir': output_dir,
+            'detections': detections,
+            'default_style': default_style
+        }
+        with open(info_path, 'w', encoding='utf-8') as f:
+            json.dump(session_info, f, indent=2)
+    else:
         with open(info_path, 'r', encoding='utf-8') as f:
             session_info = json.load(f)
 
-        data = request.get_json() or {}
+    try:
         excluded_ids = set(data.get('excluded_detection_ids', []))
         custom_styles = data.get('custom_styles', {})
         manual_redactions = data.get('manual_redactions', [])

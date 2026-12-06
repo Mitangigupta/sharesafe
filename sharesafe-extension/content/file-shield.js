@@ -1093,7 +1093,13 @@
           action: "UPDATE_ATTACHMENT_REDACTIONS",
           sessionId: currentScan.session_id,
           excludedDetectionIds: Array.from(excludedDetectionIds),
-          manualRedactions: manualRedactions
+          manualRedactions: manualRedactions,
+          fileBase64: currentScan.original_base64 || null,
+          fileName: file.name,
+          detections: currentScan.detections || [],
+          isPdf: currentScan.is_pdf,
+          formatCategory: currentScan.format_category,
+          defaultStyle: currentScan.default_style || "blackout"
         },
         (res) => {
           if (currentSeq !== updateSeq) return;
@@ -1251,6 +1257,7 @@
         }
 
         // 5. Sensitive items detected & auto-redacted: Present Review Modal
+        res.original_base64 = base64Data;
         showAttachmentReviewModal(
           file,
           res,

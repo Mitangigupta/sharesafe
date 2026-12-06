@@ -635,19 +635,43 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.action === "UPDATE_ATTACHMENT_REDACTIONS") {
     getConfig().then(async (config) => {
       try {
-        const res = await fetchWithServerFallback(
+        const basePayload = {
+          excluded_detection_ids: message.excludedDetectionIds || [],
+          custom_styles: message.customStyles || {},
+          manual_redactions: message.manualRedactions || []
+        };
+
+        let res = await fetchWithServerFallback(
           config.apiUrl,
           `/api/update-attachment-redactions/${message.sessionId}`,
           () => ({
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              excluded_detection_ids: message.excludedDetectionIds || [],
-              custom_styles: message.customStyles || {},
-              manual_redactions: message.manualRedactions || []
-            })
+            body: JSON.stringify(basePayload)
           })
         );
+
+        // If serverless container changed (404 Session expired), transparently recover with file_base64
+        if (res.status === 404 && message.fileBase64) {
+          const recoveryPayload = {
+            ...basePayload,
+            file_base64: message.fileBase64,
+            file_name: message.fileName || "attachment",
+            detections: message.detections || [],
+            is_pdf: message.isPdf,
+            format_category: message.formatCategory,
+            default_style: message.defaultStyle || "blackout"
+          };
+          res = await fetchWithServerFallback(
+            config.apiUrl,
+            `/api/update-attachment-redactions/${message.sessionId}`,
+            () => ({
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(recoveryPayload)
+            })
+          );
+        }
 
         if (!res.ok) {
           const errData = await res.json().catch(() => ({}));
