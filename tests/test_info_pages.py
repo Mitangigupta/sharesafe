@@ -36,8 +36,8 @@ class TestInfoPages(unittest.TestCase):
         # Verify core problem statement content
         self.assertIn('Accidental Exposure of Sensitive Information During', html)
         self.assertIn('Digital File Sharing', html)
-        self.assertIn("In today's digital world, people frequently share documents, screenshots and images without realizing that these files may contain sensitive personal information.", html)
-        self.assertIn('The core problem is the absence of a simple, user-friendly solution that detects potentially sensitive information and helps individuals protect their privacy before sharing digital files.', html)
+        self.assertIn("In today's digital world, people frequently share documents, images and other files through email, messaging platforms and online services without realizing that these files may contain sensitive personal information. Details such as phone numbers, email addresses, identification numbers, home addresses and hidden document metadata can be unintentionally exposed, creating privacy and security risks.", html)
+        self.assertIn('The core problem is the lack of an accessible, user-friendly solution that can identify potentially sensitive information across digital files and help individuals protect their privacy before sharing them through different platforms.', html)
         # Verify return link
         self.assertIn('href="/"', html)
 
