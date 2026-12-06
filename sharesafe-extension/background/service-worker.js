@@ -75,18 +75,40 @@ async function fetchWithLoopbackFallback(apiUrl, endpointPath, options = {}, tim
   }
 }
 
-// Fetch with automatic fallback from local server (127.0.0.1/localhost) to Vercel cloud
-async function fetchWithServerFallback(apiUrl, endpointPath, buildOptions, localTimeoutMs = 1500, cloudTimeoutMs = 25000) {
+// Fetch with automatic fallback from local server (127.0.0.1/localhost) to Vercel cloud.
+// Probes /api/health quickly (2s) first so an active local OCR scan is never aborted mid-flight.
+async function fetchWithServerFallback(apiUrl, endpointPath, buildOptions, healthTimeoutMs = 2000, requestTimeoutMs = 30000) {
   const isLocal = apiUrl.includes("127.0.0.1") || apiUrl.includes("localhost");
-  try {
-    return await fetchWithLoopbackFallback(apiUrl, endpointPath, buildOptions(), isLocal ? localTimeoutMs : cloudTimeoutMs);
-  } catch (localErr) {
-    if (apiUrl !== VERCEL_API_URL) {
-      console.log(`[ShareSafe] ${apiUrl}${endpointPath} unreachable (${localErr.message}); falling back to Vercel cloud.`);
-      return await fetchWithLoopbackFallback(VERCEL_API_URL, endpointPath, buildOptions(), cloudTimeoutMs);
-    }
-    throw localErr;
+  if (!isLocal || apiUrl === VERCEL_API_URL) {
+    return await fetchWithLoopbackFallback(apiUrl, endpointPath, buildOptions(), requestTimeoutMs);
   }
+
+  let workingLocalBase = null;
+  const altLocal = apiUrl.includes("127.0.0.1")
+    ? apiUrl.replace("127.0.0.1", "localhost")
+    : apiUrl.replace("localhost", "127.0.0.1");
+
+  for (const candidate of [apiUrl, altLocal]) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), healthTimeoutMs);
+    try {
+      const hRes = await fetch(`${candidate}/api/health`, { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (hRes.ok) {
+        workingLocalBase = candidate;
+        break;
+      }
+    } catch (_) {
+      clearTimeout(timer);
+    }
+  }
+
+  if (workingLocalBase) {
+    return await fetchWithLoopbackFallback(workingLocalBase, endpointPath, buildOptions(), requestTimeoutMs);
+  }
+
+  console.log(`[ShareSafe] Local engine offline; routing ${endpointPath} to Vercel cloud.`);
+  return await fetchWithLoopbackFallback(VERCEL_API_URL, endpointPath, buildOptions(), requestTimeoutMs);
 }
 
 // Update extension icon badge based on risk level
