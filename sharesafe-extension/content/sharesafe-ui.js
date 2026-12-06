@@ -591,6 +591,32 @@
     });
   }
 
+  function showOcrUnavailableModal(file, onCancel, onOverride) {
+    createNoticeModal({
+      badgeText: "OCR Inactive (Cloud)",
+      badgeColors: { bg: TOKENS.warnBg, ink: TOKENS.warnInk, border: TOKENS.warnBorder },
+      iconHtml: ICONS.shieldAlert(TOKENS.warnInk, 21),
+      iconBg: TOKENS.warnBg,
+      iconBorder: TOKENS.warnBorder,
+      title: "Image Text OCR Unavailable",
+      subtitle: "Attachment Protection",
+      whatHappenedHtml: `ShareSafe checked <strong>"${escapeHtml(file.name)}"</strong> for QR codes and faces, but <strong>text OCR inside images is not active on the cloud server</strong>.`,
+      guidanceText: "Text such as names, phone numbers, card numbers, and addresses inside this image could not be scanned. Run the ShareSafe local server (python app.py) for full image OCR, or share a PDF/DOCX file instead.",
+      detailsTitle: "Cloud vs. Local Engine",
+      detailsHtml: `
+        <div><strong>Cloud (Vercel):</strong> Scans PDFs, DOCX/Office files, QR codes, and faces.</div>
+        <div style="margin-top: 4px;"><strong>Local Engine (<code>python app.py</code>):</strong> Adds Windows Media OCR / Tesseract for text inside PNG &amp; JPG screenshots.</div>
+      `,
+      primaryLabel: "Cancel Attachment (Recommended)",
+      primaryBg: TOKENS.inkPrimary,
+      overrideLabel: "Send image anyway (Text unscanned)",
+      onCancel,
+      onOverride,
+      cancelToastMessage: `Attachment cancelled. "${file.name}" was not sent.`,
+      overrideToastMessage: `Proceeding with un-OCR'd image.`
+    });
+  }
+
   /**
    * Consistent, spacious pre-send draft warning card used by both WhatsApp Web and Gmail adapters.
    */
@@ -675,6 +701,7 @@
     showToast,
     showOfflineModal,
     showUnsupportedModal,
+    showOcrUnavailableModal,
     showComposeThreatBanner
   };
 })();

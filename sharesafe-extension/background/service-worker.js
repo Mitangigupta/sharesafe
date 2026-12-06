@@ -25,12 +25,16 @@ chrome.runtime.onInstalled.addListener(() => {
   console.log("[ShareSafe] Service worker active. Manifest V3 ready.");
 });
 
-// Helper to get configuration
+// Helper to get configuration (always prefer local engine first unless a custom non-Vercel URL is set)
 async function getConfig() {
   return new Promise((resolve) => {
     chrome.storage.sync.get(["apiUrl", "sharingContext"], (items) => {
+      let configuredUrl = (items.apiUrl || DEFAULT_API_URL).replace(/\/+$/, "");
+      if (configuredUrl === VERCEL_API_URL) {
+        configuredUrl = DEFAULT_API_URL;
+      }
       resolve({
-        apiUrl: (items.apiUrl || DEFAULT_API_URL).replace(/\/+$/, ""),
+        apiUrl: configuredUrl,
         sharingContext: items.sharingContext || DEFAULT_CONTEXT
       });
     });
@@ -72,18 +76,14 @@ async function fetchWithLoopbackFallback(apiUrl, endpointPath, options = {}, tim
 }
 
 // Fetch with automatic fallback from local server (127.0.0.1/localhost) to Vercel cloud
-async function fetchWithServerFallback(apiUrl, endpointPath, buildOptions, localTimeoutMs = 2500, cloudTimeoutMs = 25000) {
+async function fetchWithServerFallback(apiUrl, endpointPath, buildOptions, localTimeoutMs = 1500, cloudTimeoutMs = 25000) {
   const isLocal = apiUrl.includes("127.0.0.1") || apiUrl.includes("localhost");
   try {
     return await fetchWithLoopbackFallback(apiUrl, endpointPath, buildOptions(), isLocal ? localTimeoutMs : cloudTimeoutMs);
   } catch (localErr) {
     if (apiUrl !== VERCEL_API_URL) {
       console.log(`[ShareSafe] ${apiUrl}${endpointPath} unreachable (${localErr.message}); falling back to Vercel cloud.`);
-      const cloudRes = await fetchWithLoopbackFallback(VERCEL_API_URL, endpointPath, buildOptions(), cloudTimeoutMs);
-      if (cloudRes.ok) {
-        chrome.storage.sync.set({ apiUrl: VERCEL_API_URL });
-      }
-      return cloudRes;
+      return await fetchWithLoopbackFallback(VERCEL_API_URL, endpointPath, buildOptions(), cloudTimeoutMs);
     }
     throw localErr;
   }
@@ -539,8 +539,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           clearTimeout(t2);
           if (!res2.ok) throw new Error(`HTTP ${res2.status}`);
           const data2 = await res2.json();
-          // Auto-update stored apiUrl to Vercel so future scans also use it
-          chrome.storage.sync.set({ apiUrl: VERCEL_API_URL });
           sendResponse({ success: true, data: data2, apiUrl: VERCEL_API_URL, source: "vercel" });
           return;
         } catch (_) {

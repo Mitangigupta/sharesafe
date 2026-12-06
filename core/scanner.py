@@ -94,6 +94,7 @@ class DocumentScanner:
             'risk_summary': risk_summary,
             'assistant': assistant_analysis,
             'ocr_status': ocr_engine.get_status(),
+            'ocr_available': ocr_engine.is_available(),
             'warnings': scan_warnings
         }
 
@@ -294,6 +295,7 @@ class DocumentScanner:
             except Exception as e:
                 warnings.append(f"OCR processing failed on image: {str(e)}")
         else:
+            warnings.append("Image text OCR engine is unavailable on this server; only QR codes and faces were scanned.")
             # Fallback ONLY when explicitly requested as a demo sample and OCR binary is not present
             if sample_id == 'aadhaar_pan':
                 detections.extend([

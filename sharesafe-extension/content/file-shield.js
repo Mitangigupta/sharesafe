@@ -231,6 +231,17 @@
         </div>
 
         <!-- Security Status Strip (Calm, user-first, secondary technical detail) -->
+        ${(currentScan.ocr_available === false && !isPdf && currentScan.format_category === "image") ? `
+        <div style="background: #FFFBEB; border-bottom: 1px solid #FDE68A; padding: 12px 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; flex-shrink: 0;">
+          <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+            ${window.ShareSafeUI.ICONS.shieldAlert("#B45309", 17)}
+            <div style="font-size: 13px; color: #78350F; line-height: 1.4;">
+              <strong style="font-weight: 600;">Partial scan (Cloud mode):</strong>
+              <span style="margin-left: 6px;">QR codes &amp; faces checked, but text OCR inside images requires the local server (<code>python app.py</code>). Use <strong>Manual Redact</strong> below or run locally.</span>
+            </div>
+          </div>
+        </div>
+        ` : `
         <div style="background: #F8FAFC; border-bottom: 1px solid #E2E8F0; padding: 12px 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; flex-shrink: 0;">
           <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
             ${window.ShareSafeUI.ICONS.shieldCheck("#15803D", 17)}
@@ -243,6 +254,7 @@
             0 extractable characters
           </span>
         </div>
+        `}
 
         <!-- Main Body: Coherent Two-Column Workflow -->
         <div id="ssReviewBody" style="padding: 20px 28px; overflow: hidden; flex: 1; min-height: 0; display: grid; grid-template-columns: 360px 1fr; gap: 24px; background: #FFFFFF; box-sizing: border-box;">
@@ -1248,7 +1260,22 @@
           return;
         }
 
-        // 4. If clean (0 sensitive items detected), show Attachment Verified card and attach safely
+        // 4a. If image could not be OCR'd on cloud server and 0 QR/face items were found, warn honestly
+        if (res.ocr_unavailable) {
+          window.ShareSafeUI.showOcrUnavailableModal(
+            file,
+            () => {
+              try { target.value = ""; } catch (_) {}
+            },
+            () => {
+              bypassedFiles.add(file);
+              onProceedWithSanitized(file);
+            }
+          );
+          return;
+        }
+
+        // 4b. If truly clean (0 sensitive items detected), show Attachment Verified card and attach safely
         if (res.is_clean || res.total_findings === 0) {
           window.ShareSafeUI.showVerifiedCard(file, 3200);
           bypassedFiles.add(file);

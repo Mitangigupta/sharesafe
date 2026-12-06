@@ -1212,11 +1212,31 @@ def auto_redact_attachment():
         detections = scan_result['detections']
         risk_summary = scan_result['risk_summary']
 
-        # If zero findings, file is clean
+        ocr_available = bool(scan_result.get('ocr_available', ocr_engine.is_available()))
+
+        # If zero findings, distinguish truly clean files from images where OCR could not run
         if len(detections) == 0:
+            if format_category == 'image' and not ocr_available:
+                return jsonify({
+                    'success': True,
+                    'is_clean': False,
+                    'ocr_unavailable': True,
+                    'ocr_available': False,
+                    'session_id': session_id,
+                    'file_name': display_name,
+                    'file_size': os.path.getsize(target_path),
+                    'is_pdf': is_pdf,
+                    'format_category': format_category,
+                    'total_findings': 0,
+                    'detections': [],
+                    'risk_summary': risk_summary,
+                    'can_share_safely': False,
+                    'message': 'Image text OCR is unavailable on the cloud server; text inside this image could not be scanned.'
+                })
             return jsonify({
                 'success': True,
                 'is_clean': True,
+                'ocr_available': ocr_available,
                 'session_id': session_id,
                 'file_name': display_name,
                 'file_size': os.path.getsize(target_path),
@@ -1358,6 +1378,7 @@ def auto_redact_attachment():
             'file_size': os.path.getsize(target_path),
             'is_pdf': is_pdf,
             'format_category': format_category,
+            'ocr_available': ocr_available,
             'default_style': default_style,
             'page_count': len(page_previews),
             'pages': page_previews,
