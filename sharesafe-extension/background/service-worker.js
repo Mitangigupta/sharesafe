@@ -38,10 +38,21 @@ async function getConfig() {
 }
 
 // Robust fetch helper with loopback fallback (127.0.0.1 <-> localhost)
-async function fetchWithLoopbackFallback(apiUrl, endpointPath, options = {}) {
+async function fetchWithLoopbackFallback(apiUrl, endpointPath, options = {}, timeoutMs = 0) {
+  const tryFetch = async (url) => {
+    if (!timeoutMs) return fetch(url, options);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      return await fetch(url, { ...options, signal: ctrl.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
   const primaryUrl = `${apiUrl}${endpointPath}`;
   try {
-    return await fetch(primaryUrl, options);
+    return await tryFetch(primaryUrl);
   } catch (err1) {
     let altApiUrl = null;
     if (apiUrl.includes("127.0.0.1")) {
@@ -53,10 +64,28 @@ async function fetchWithLoopbackFallback(apiUrl, endpointPath, options = {}) {
     if (altApiUrl && altApiUrl !== apiUrl) {
       try {
         const fallbackUrl = `${altApiUrl}${endpointPath}`;
-        return await fetch(fallbackUrl, options);
+        return await tryFetch(fallbackUrl);
       } catch (_) {}
     }
     throw err1;
+  }
+}
+
+// Fetch with automatic fallback from local server (127.0.0.1/localhost) to Vercel cloud
+async function fetchWithServerFallback(apiUrl, endpointPath, buildOptions, localTimeoutMs = 2500, cloudTimeoutMs = 25000) {
+  const isLocal = apiUrl.includes("127.0.0.1") || apiUrl.includes("localhost");
+  try {
+    return await fetchWithLoopbackFallback(apiUrl, endpointPath, buildOptions(), isLocal ? localTimeoutMs : cloudTimeoutMs);
+  } catch (localErr) {
+    if (apiUrl !== VERCEL_API_URL) {
+      console.log(`[ShareSafe] ${apiUrl}${endpointPath} unreachable (${localErr.message}); falling back to Vercel cloud.`);
+      const cloudRes = await fetchWithLoopbackFallback(VERCEL_API_URL, endpointPath, buildOptions(), cloudTimeoutMs);
+      if (cloudRes.ok) {
+        chrome.storage.sync.set({ apiUrl: VERCEL_API_URL });
+      }
+      return cloudRes;
+    }
+    throw localErr;
   }
 }
 
@@ -382,20 +411,20 @@ async function executeScan(text, forcedContext = null) {
   const context = forcedContext || config.sharingContext;
 
   try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 3500);
-
-    const res = await fetchWithLoopbackFallback(config.apiUrl, "/api/scan-text", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        text: text,
-        sharing_context: context
+    const res = await fetchWithServerFallback(
+      config.apiUrl,
+      "/api/scan-text",
+      () => ({
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: text,
+          sharing_context: context
+        })
       }),
-      signal: controller.signal
-    });
-
-    clearTimeout(timeoutId);
+      3500,
+      15000
+    );
 
     if (!res.ok) {
       throw new Error(`HTTP ${res.status}`);
@@ -534,14 +563,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           throw new Error("Unable to parse file stream");
         }
 
-        const formData = new FormData();
-        formData.append("file", blob, message.filename || "file");
-        formData.append("sharing_context", message.sharingContext || config.sharingContext);
+        const buildRequest = () => {
+          const formData = new FormData();
+          formData.append("file", blob, message.filename || "file");
+          formData.append("sharing_context", message.sharingContext || config.sharingContext);
+          return { method: "POST", body: formData };
+        };
 
-        const res = await fetchWithLoopbackFallback(config.apiUrl, "/api/inspect-file", {
-          method: "POST",
-          body: formData
-        });
+        const res = await fetchWithServerFallback(config.apiUrl, "/api/inspect-file", buildRequest);
 
         if (!res.ok) {
           const errData = await res.json().catch(() => ({}));
@@ -551,10 +580,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         const data = await res.json();
         sendResponse({ success: true, data: data });
       } catch (err) {
-        console.warn("[ShareSafe] File inspection failed or server offline:", err.message);
-        const isOffline = err.message && (err.message.includes("Failed to fetch") || err.message.includes("NetworkError"));
+        console.warn("[ShareSafe] File inspection failed or servers offline:", err.message);
+        const isOffline = err.message && (err.message.includes("Failed to fetch") || err.message.includes("NetworkError") || err.name === "AbortError");
         const displayErr = isOffline
-          ? "ShareSafe local server is offline at http://127.0.0.1:5000. Run 'python app.py' in terminal."
+          ? "ShareSafe local (:5000) and cloud engines are currently unreachable. Check your connection or run 'python app.py'."
           : err.message;
         sendResponse({ success: false, error: displayErr, isOffline: isOffline });
       }
@@ -571,17 +600,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           throw new Error("Unable to parse file stream");
         }
 
-        const formData = new FormData();
-        formData.append("file", blob, message.filename || "attachment");
-        formData.append("sharing_context", message.sharingContext || config.sharingContext);
-        if (message.defaultStyle) {
-          formData.append("default_style", message.defaultStyle);
-        }
+        const buildRequest = () => {
+          const formData = new FormData();
+          formData.append("file", blob, message.filename || "attachment");
+          formData.append("sharing_context", message.sharingContext || config.sharingContext);
+          if (message.defaultStyle) {
+            formData.append("default_style", message.defaultStyle);
+          }
+          return { method: "POST", body: formData };
+        };
 
-        const res = await fetchWithLoopbackFallback(config.apiUrl, "/api/auto-redact-attachment", {
-          method: "POST",
-          body: formData
-        });
+        const res = await fetchWithServerFallback(config.apiUrl, "/api/auto-redact-attachment", buildRequest);
 
         if (!res.ok) {
           const errData = await res.json().catch(() => ({}));
@@ -592,9 +621,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         sendResponse(data);
       } catch (err) {
         console.warn("[ShareSafe] Auto-redaction attachment failed:", err.message);
-        const isOffline = err.message && (err.message.includes("Failed to fetch") || err.message.includes("NetworkError"));
+        const isOffline = err.message && (err.message.includes("Failed to fetch") || err.message.includes("NetworkError") || err.name === "AbortError");
         const displayErr = isOffline
-          ? "ShareSafe local server is offline at http://127.0.0.1:5000. Run 'python app.py' in terminal."
+          ? "ShareSafe local (:5000) and cloud engines are currently unreachable. Check your connection or run 'python app.py'."
           : err.message;
         sendResponse({ success: false, error: displayErr, isOffline: isOffline });
       }
@@ -606,15 +635,19 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.action === "UPDATE_ATTACHMENT_REDACTIONS") {
     getConfig().then(async (config) => {
       try {
-        const res = await fetchWithLoopbackFallback(config.apiUrl, `/api/update-attachment-redactions/${message.sessionId}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            excluded_detection_ids: message.excludedDetectionIds || [],
-            custom_styles: message.customStyles || {},
-            manual_redactions: message.manualRedactions || []
+        const res = await fetchWithServerFallback(
+          config.apiUrl,
+          `/api/update-attachment-redactions/${message.sessionId}`,
+          () => ({
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              excluded_detection_ids: message.excludedDetectionIds || [],
+              custom_styles: message.customStyles || {},
+              manual_redactions: message.manualRedactions || []
+            })
           })
-        });
+        );
 
         if (!res.ok) {
           const errData = await res.json().catch(() => ({}));

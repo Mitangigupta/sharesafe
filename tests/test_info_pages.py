@@ -10,29 +10,57 @@ class TestInfoPages(unittest.TestCase):
     def setUp(self):
         self.client = app.test_client()
 
-    def test_01_all_five_nav_links_present_on_home(self):
-        """Home page includes all 5 clickable navigation links in the navigation bar."""
+    def _extract_nav_html(self, html):
+        start = html.find('<nav class="main-nav"')
+        end = html.find('</nav>', start)
+        self.assertNotEqual(start, -1)
+        self.assertNotEqual(end, -1)
+        return html[start:end + len('</nav>')]
+
+    def test_01_compact_top_nav_and_about_directory(self):
+        """Top navigation shows only About, Local Processing, Engine Config, New Scan; /about lists all 6 rows in order."""
         res = self.client.get('/')
         self.assertEqual(res.status_code, 200)
         html = res.get_data(as_text=True)
-        self.assertIn('/problem-statement', html)
-        self.assertIn('Problem Statement', html)
-        self.assertIn('/proposed-solution', html)
-        self.assertIn('Proposed Solution', html)
-        self.assertIn('/objectives', html)
-        self.assertIn('Objectives', html)
-        self.assertIn('/architecture-design', html)
-        self.assertIn('Architecture Design', html)
-        self.assertIn('/next-milestones', html)
-        self.assertIn('Next Milestones', html)
+        nav_html = self._extract_nav_html(html)
+
+        # Top nav includes the 4 required items in order
+        about_pos = nav_html.find('href="/about"')
+        local_pos = nav_html.find('>Local Processing<')
+        engine_pos = nav_html.find('>Engine Config<')
+        scan_pos = nav_html.find('>New Scan<')
+        self.assertTrue(0 <= about_pos < local_pos < engine_pos < scan_pos)
+
+        # Six section links are moved out of top nav
+        for slug in ['/problem-statement', '/proposed-solution', '/objectives', '/architecture-design', '/extension', '/next-milestones']:
+            self.assertNotIn(f'href="{slug}"', nav_html)
+
+        # /about directory shows all 6 horizontal clickable rows in exact order
+        about_res = self.client.get('/about')
+        self.assertEqual(about_res.status_code, 200)
+        about_html = about_res.get_data(as_text=True)
+        ordered_items = [
+            ('href="/problem-statement"', 'Problem Statement'),
+            ('href="/proposed-solution"', 'Proposed Solution'),
+            ('href="/objectives"', 'Objectives'),
+            ('href="/architecture-design"', 'Architecture Design'),
+            ('href="/extension"', 'Browser Extension'),
+            ('href="/next-milestones"', 'Next Milestones'),
+        ]
+        last_idx = -1
+        for href, label in ordered_items:
+            idx = about_html.find(href)
+            self.assertGreater(idx, last_idx, f"{label} missing or out of order on /about")
+            self.assertIn(label, about_html)
+            last_idx = idx
 
     def test_02_problem_statement_page(self):
-        """Problem Statement page loads successfully with active nav highlight and content."""
+        """Problem Statement page loads successfully with active About nav highlight and content."""
         res = self.client.get('/problem-statement')
         self.assertEqual(res.status_code, 200)
         html = res.get_data(as_text=True)
-        # Verify active navigation highlight
-        self.assertIn('href="/problem-statement" class="nav-page-link active"', html)
+        self.assertIn('href="/about" class="nav-page-link nav-about-link active"', html)
+        self.assertIn('href="/about" class="breadcrumb-link"', html)
         # Verify core problem statement content
         self.assertIn('Accidental Exposure of Sensitive Information During', html)
         self.assertIn('Digital File Sharing', html)
@@ -46,10 +74,13 @@ class TestInfoPages(unittest.TestCase):
         res = self.client.get('/proposed-solution')
         self.assertEqual(res.status_code, 200)
         html = res.get_data(as_text=True)
-        # Verify active navigation highlight
-        self.assertIn('href="/proposed-solution" class="nav-page-link active"', html)
+        self.assertIn('href="/about" class="nav-page-link nav-about-link active"', html)
+        self.assertIn('href="/about" class="breadcrumb-link"', html)
         # Verify core proposed solution content
-        self.assertIn('ShareSafe is a web-based privacy protection application that allows users to upload documents and images before sharing them with others.', html)
+        self.assertIn('ShareSafe is a privacy protection solution designed to help users identify and protect sensitive personal information before sharing digital content.', html)
+        self.assertIn('ShareSafe Web Studio', html)
+        self.assertIn('ShareSafe Browser Extension', html)
+        self.assertIn('How They Work Together', html)
         self.assertIn('Blur', html)
         self.assertIn('Blur sensitive information while retaining the surrounding content.', html)
         self.assertIn('Hide', html)
@@ -66,8 +97,8 @@ class TestInfoPages(unittest.TestCase):
         res = self.client.get('/objectives')
         self.assertEqual(res.status_code, 200)
         html = res.get_data(as_text=True)
-        # Verify active navigation highlight
-        self.assertIn('href="/objectives" class="nav-page-link active"', html)
+        self.assertIn('href="/about" class="nav-page-link nav-about-link active"', html)
+        self.assertIn('href="/about" class="breadcrumb-link"', html)
         # Verify Objectives vs Features distinction
         self.assertIn('Do not confuse objectives with features', html)
         # Verify all 3 specified objectives
@@ -79,75 +110,78 @@ class TestInfoPages(unittest.TestCase):
         self.assertIn('To establish a more responsible approach to sharing digital information by ensuring that privacy decisions consider the purpose, recipient and intended audience of a file.', html)
 
     def test_05_architecture_design_page(self):
-        """Architecture Design page loads with verified technologies and Mermaid diagram."""
+        """Architecture Design page loads with original detailed Mermaid diagram and simplified sections."""
         res = self.client.get('/architecture-design')
         self.assertEqual(res.status_code, 200)
         html = res.get_data(as_text=True)
-        # Verify active navigation highlight
-        self.assertIn('href="/architecture-design" class="nav-page-link active"', html)
-        # Verify architectural sections
+        self.assertIn('href="/about" class="nav-page-link nav-about-link active"', html)
+        self.assertIn('href="/about" class="breadcrumb-link"', html)
+        # Verify five-stage architecture and core sections
+        self.assertIn('File Upload and Input Processing', html)
+        self.assertIn('Text Extraction and Sensitive Information Detection', html)
+        self.assertIn('Privacy Risk Review', html)
+        self.assertIn('Redaction and Metadata Sanitisation', html)
+        self.assertIn('Protected Export', html)
+        self.assertIn('Component Breakdown', html)
+        self.assertIn('Unified Web + Browser Extension Architecture', html)
+        self.assertIn('Technology Stack', html)
         self.assertIn('Frontend', html)
         self.assertIn('Backend', html)
-        self.assertIn('APIs and integrations', html)
-        self.assertIn('AI Assistance', html)
-        self.assertIn('OCR and detection mechanisms', html)
-        self.assertIn('File processing and sanitisation', html)
-        self.assertIn('Data flow and security architecture', html)
-        # Verify Mermaid diagram container
+        # Verify detailed Mermaid diagram container and subgraphs
         self.assertIn('class="mermaid"', html)
+        self.assertIn('subgraph Ingestion', html)
+        self.assertIn('subgraph ExportProof', html)
 
     def test_06_next_milestones_page(self):
-        """Next Milestones page loads with all 5 milestones and long-term vision."""
+        """Next Milestones page loads with all 9 milestones and long-term vision."""
         res = self.client.get('/next-milestones')
         self.assertEqual(res.status_code, 200)
         html = res.get_data(as_text=True)
-        # Verify active navigation highlight
-        self.assertIn('href="/next-milestones" class="nav-page-link active"', html)
-        # Verify all 5 milestones
+        self.assertIn('href="/about" class="nav-page-link nav-about-link active"', html)
+        self.assertIn('href="/about" class="breadcrumb-link"', html)
+        # Verify all 9 milestones
         self.assertIn('Browser Extension Development', html)
         self.assertIn('Integration with Supported Platforms', html)
         self.assertIn('Automated Privacy Screening', html)
         self.assertIn('Improved Context-Aware Recommendations', html)
         self.assertIn('Testing, Optimisation and Expansion', html)
+        self.assertIn('API Development and Integration', html)
+        self.assertIn('Mobile Application Development', html)
+        self.assertIn('Cross-Platform Expansion and Deployment', html)
+        self.assertIn('Multilingual Detection and Redaction Support', html)
+        self.assertIn('Planned', html)
+        self.assertIn('Future Development', html)
         # Verify Long-Term Vision
         self.assertIn('Long-Term Vision', html)
         self.assertIn('Transform ShareSafe from a standalone web application into an integrated privacy protection tool', html)
 
     def test_07_refresh_and_direct_navigation(self):
-        """Each information page is directly accessible via URL and refreshes cleanly."""
+        """About directory and all six section pages are directly accessible via URL and refresh cleanly."""
         pages = [
+            '/about',
             '/problem-statement',
             '/proposed-solution',
             '/objectives',
             '/architecture-design',
+            '/extension',
             '/next-milestones'
         ]
         for url in pages:
-            # First direct visit
             r1 = self.client.get(url)
             self.assertEqual(r1.status_code, 200)
-            # Second visit (simulating browser refresh)
             r2 = self.client.get(url)
             self.assertEqual(r2.status_code, 200)
             self.assertEqual(len(r1.get_data()), len(r2.get_data()))
 
-    def test_08_active_state_is_mutually_exclusive(self):
-        """Active class is only applied to the current route's link."""
-        routes_and_slugs = [
-            ('/problem-statement', 'problem-statement'),
-            ('/proposed-solution', 'proposed-solution'),
-            ('/objectives', 'objectives'),
-            ('/architecture-design', 'architecture-design'),
-            ('/next-milestones', 'next-milestones')
-        ]
-        for route, slug in routes_and_slugs:
-            res = self.client.get(route)
-            html = res.get_data(as_text=True)
-            self.assertIn(f'href="/{slug}" class="nav-page-link active"', html)
-            for other_route, other_slug in routes_and_slugs:
-                if other_slug != slug:
-                    self.assertNotIn(f'href="/{other_slug}" class="nav-page-link active"', html)
-                    self.assertIn(f'href="/{other_slug}" class="nav-page-link "', html)
+    def test_08_about_active_state(self):
+        """About nav item is active on /about and all six subpages, and inactive on /."""
+        home_html = self.client.get('/').get_data(as_text=True)
+        self.assertIn('href="/about" class="nav-page-link nav-about-link "', home_html)
+        self.assertNotIn('href="/about" class="nav-page-link nav-about-link active"', home_html)
+
+        for route in ['/about', '/problem-statement', '/proposed-solution', '/objectives', '/architecture-design', '/extension', '/next-milestones']:
+            html = self.client.get(route).get_data(as_text=True)
+            self.assertIn('href="/about" class="nav-page-link nav-about-link active"', html)
 
 if __name__ == '__main__':
     unittest.main()

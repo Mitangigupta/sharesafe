@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}About &mdash; ShareSafe Privacy Studio{% endblock %}
+
+{% block content %}
+<div class="info-page-wrapper pres-animate-in">
+    <!-- Breadcrumb & Status Bar -->
+    <div class="info-breadcrumb-bar">
+        <div class="info-breadcrumb-inner">
+            <a href="/" class="breadcrumb-link"><i class="fa-solid fa-house"></i> Home</a>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-current">About</span>
+        </div>
+        <div class="breadcrumb-meta-chips">
+            <span class="meta-tag"><i class="fa-solid fa-folder-open"></i> Project Directory</span>
+            <span class="meta-tag"><i class="fa-solid fa-shield-halved"></i> 6 Core Sections</span>
+        </div>
+    </div>
+
+    <!-- Hero Header -->
+    <header class="info-hero-header">
+        <div class="info-hero-kicker">
+            <span class="kicker-pill"><i class="fa-solid fa-circle-info"></i> About ShareSafe</span>
+        </div>
+        <h1 class="info-hero-title">
+            About <span class="teal-gradient-text">ShareSafe</span>
+        </h1>
+        <p class="info-hero-lead">
+            Explore the project background, proposed solution, objectives, system architecture, browser extension, and future milestones.
+        </p>
+    </header>
+
+    <!-- Main Content Body -->
+    <div class="info-content-grid">
+        <section class="info-card section-card">
+            <div class="about-directory-list" role="navigation" aria-label="About ShareSafe Directory">
+                <a href="/problem-statement" class="about-directory-row">
+                    <span class="about-row-left">
+                        <span class="about-row-icon icon-coral">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </span>
+                        <span class="about-row-title">Problem Statement</span>
+                    </span>
+                    <span class="about-row-arrow" aria-hidden="true">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </a>
+
+                <a href="/proposed-solution" class="about-directory-row">
+                    <span class="about-row-left">
+                        <span class="about-row-icon icon-sage">
+                            <i class="fa-solid fa-microchip"></i>
+                        </span>
+                        <span class="about-row-title">Proposed Solution</span>
+                    </span>
+                    <span class="about-row-arrow" aria-hidden="true">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </a>
+
+                <a href="/objectives" class="about-directory-row">
+                    <span class="about-row-left">
+                        <span class="about-row-icon icon-amber">
+                            <i class="fa-solid fa-bullseye"></i>
+                        </span>
+                        <span class="about-row-title">Objectives</span>
+                    </span>
+                    <span class="about-row-arrow" aria-hidden="true">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </a>
+
+                <a href="/architecture-design" class="about-directory-row">
+                    <span class="about-row-left">
+                        <span class="about-row-icon icon-sage">
+                            <i class="fa-solid fa-network-wired"></i>
+                        </span>
+                        <span class="about-row-title">Architecture Design</span>
+                    </span>
+                    <span class="about-row-arrow" aria-hidden="true">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </a>
+
+                <a href="/extension" class="about-directory-row">
+                    <span class="about-row-left">
+                        <span class="about-row-icon icon-coral">
+                            <i class="fa-solid fa-puzzle-piece"></i>
+                        </span>
+                        <span class="about-row-title">Browser Extension</span>
+                    </span>
+                    <span class="about-row-arrow" aria-hidden="true">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </a>
+
+                <a href="/next-milestones" class="about-directory-row">
+                    <span class="about-row-left">
+                        <span class="about-row-icon icon-amber">
+                            <i class="fa-solid fa-flag-checkered"></i>
+                        </span>
+                        <span class="about-row-title">Next Milestones</span>
+                    </span>
+                    <span class="about-row-arrow" aria-hidden="true">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </a>
+            </div>
+        </section>
+    </div>
+
+    <!-- Page Footer Navigation Links -->
+    <div class="info-page-nav-bar">
+        <a href="/" class="btn-info-nav"><i class="fa-solid fa-arrow-left"></i> Home</a>
+        <a href="/problem-statement" class="btn-info-nav btn-info-nav-next">Start: Problem Statement <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+</div>
+{% endblock %}

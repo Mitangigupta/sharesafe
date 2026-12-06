@@ -9,6 +9,8 @@
         <div class="info-breadcrumb-inner">
             <a href="/" class="breadcrumb-link"><i class="fa-solid fa-house"></i> Home</a>
             <span class="breadcrumb-sep">/</span>
+            <a href="/about" class="breadcrumb-link">About</a>
+            <span class="breadcrumb-sep">/</span>
             <span class="breadcrumb-current">Proposed Solution</span>
         </div>
         <div class="breadcrumb-meta-chips">
@@ -32,7 +34,7 @@
         <section class="info-card section-card pres-card">
             <div class="card-body-text" style="font-size: 1.05rem; line-height: 1.8; color: var(--ink-primary);">
                 <p style="margin-bottom: 1.5rem;">
-                    ShareSafe is a web-based privacy protection application that allows users to upload documents and images before sharing them with others.
+                    ShareSafe is a privacy protection solution designed to help users identify and protect sensitive personal information before sharing digital content. It combines a web-based application for document and image scanning with a browser extension that extends privacy protection to supported email and messaging platforms.
                 </p>
 
                 <!-- Process Flow Illustration: How ShareSafe Protects a Document -->
@@ -40,19 +42,19 @@
                     <div class="process-step-node">
                         <div class="step-number-bubble">1</div>
                         <div class="step-label"><i class="fa-solid fa-arrow-up-from-bracket" style="color: var(--coral-primary); margin-right: 4px;"></i> Upload &amp; Scan</div>
-                        <div class="step-sub">Pre-share upload of PDFs, screenshots &amp; images for local audit.</div>
+                        <div class="step-sub">Upload supported documents and images for privacy analysis.</div>
                     </div>
 
                     <div class="process-step-node">
                         <div class="step-number-bubble">2</div>
                         <div class="step-label"><i class="fa-solid fa-magnifying-glass-chart" style="color: var(--amber-primary); margin-right: 4px;"></i> Detect &amp; Inform</div>
-                        <div class="step-sub">Identifies sensitive entities &amp; highlights privacy threat levels.</div>
+                        <div class="step-sub">Identify potentially sensitive information and highlight detected privacy risks.</div>
                     </div>
 
                     <div class="process-step-node">
                         <div class="step-number-bubble">3</div>
-                        <div class="step-label"><i class="fa-solid fa-file-circle-check" style="color: var(--sage-primary); margin-right: 4px;"></i> Action &amp; Export</div>
-                        <div class="step-sub">Apply Blur, Hide, Remove or Keep and download safer file.</div>
+                        <div class="step-label"><i class="fa-solid fa-file-circle-check" style="color: var(--sage-primary); margin-right: 4px;"></i> Protect &amp; Export</div>
+                        <div class="step-sub">Choose appropriate protection actions and download the processed file.</div>
                     </div>
                 </div>
 
@@ -223,18 +225,47 @@
                 </div>
 
                 <!-- Two Complementary Interfaces: Web Studio & Browser Extension -->
-                <div style="margin-top: 1.5rem; padding: 18px 20px; background: var(--bg-surface-elevated); border: 1px solid var(--border-stone); border-radius: var(--radius-md);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
-                        <span style="font-size: 0.76rem; font-weight: 700; color: var(--coral-primary); text-transform: uppercase; letter-spacing: 0.5px;">
+                <div style="margin-top: 1.5rem; padding: 20px; background: var(--bg-surface-elevated); border: 1px solid var(--border-stone); border-radius: var(--radius-md);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
+                        <span style="font-size: 0.78rem; font-weight: 700; color: var(--coral-primary); text-transform: uppercase; letter-spacing: 0.5px;">
                             <i class="fa-solid fa-puzzle-piece"></i> Two Complementary Interfaces
                         </span>
-                        <a href="/extension" style="font-size: 0.8rem; font-weight: 700; color: var(--coral-primary); text-decoration: none;">
+                        <a href="/extension" style="font-size: 0.82rem; font-weight: 700; color: var(--coral-primary); text-decoration: none;">
                             Explore Browser Extension &rarr;
                         </a>
                     </div>
-                    <p style="font-size: 0.92rem; color: var(--ink-secondary); line-height: 1.6; margin: 0;">
-                        To deliver continuous protection across all sharing vectors, the proposed solution encompasses two complementary interfaces: <strong>ShareSafe Web Studio</strong> for multi-page document and image redaction, and the <strong>ShareSafe Browser Extension</strong> for live in-situ text selection, messaging compose inspection (Gmail &amp; WhatsApp Web), and automated pre-upload file screening.
-                    </p>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-bottom: 14px;">
+                        <div style="padding: 14px 16px; background: var(--bg-surface); border: 1px solid var(--border-stone); border-radius: var(--radius-md);">
+                            <h3 style="font-size: 0.96rem; font-weight: 700; color: var(--ink-primary); margin: 0 0 6px 0;">
+                                <i class="fa-solid fa-desktop" style="color: var(--coral-primary); margin-right: 6px;"></i>ShareSafe Web Studio
+                            </h3>
+                            <p style="font-size: 0.88rem; color: var(--ink-secondary); line-height: 1.6; margin: 0;">
+                                A web-based privacy protection application that allows users to upload documents and images, detect sensitive information, review findings, apply redaction and download sanitised files.
+                            </p>
+                        </div>
+
+                        <div style="padding: 14px 16px; background: var(--bg-surface); border: 1px solid var(--border-stone); border-radius: var(--radius-md);">
+                            <h3 style="font-size: 0.96rem; font-weight: 700; color: var(--ink-primary); margin: 0 0 6px 0;">
+                                <i class="fa-solid fa-puzzle-piece" style="color: var(--sage-primary); margin-right: 6px;"></i>ShareSafe Browser Extension
+                            </h3>
+                            <p style="font-size: 0.88rem; color: var(--ink-secondary); line-height: 1.6; margin: 0;">
+                                A downloadable browser extension that provides privacy protection on supported platforms, including Gmail and WhatsApp Web. After installation and activation, it helps identify and redact sensitive information in outgoing file attachments before they are shared.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div style="padding-top: 12px; border-top: 1px dashed var(--border-stone);">
+                        <div style="font-size: 0.85rem; font-weight: 700; color: var(--ink-primary); margin-bottom: 4px;">
+                            How They Work Together
+                        </div>
+                        <p style="font-size: 0.88rem; color: var(--ink-secondary); line-height: 1.6; margin: 0 0 6px 0;">
+                            Both interfaces follow the same objective: preventing accidental exposure of personal and confidential information during digital sharing.
+                        </p>
+                        <p style="font-size: 0.88rem; color: var(--ink-secondary); line-height: 1.6; margin: 0;">
+                            The Web Studio focuses on document and image processing, while the Browser Extension extends privacy protection to supported browser-based communication platforms.
+                        </p>
+                    </div>
                 </div>
             </div>
         </section>

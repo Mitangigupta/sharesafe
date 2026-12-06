@@ -548,12 +548,12 @@
       iconBorder: TOKENS.dangerBorder,
       title: "Attachment Scan Unavailable",
       subtitle: "Attachment Protection",
-      whatHappenedHtml: `ShareSafe could not connect to the local security engine, so <strong>"${escapeHtml(file.name)}"</strong> could not be scanned for sensitive information before sending.`,
-      guidanceText: "Cancel this attachment and start the ShareSafe local security service, or continue without scanning only if you trust the recipient and file contents.",
+      whatHappenedHtml: `ShareSafe could not connect to the security engine (local or cloud), so <strong>"${escapeHtml(file.name)}"</strong> could not be scanned for sensitive information before sending.`,
+      guidanceText: "Cancel this attachment and check your internet connection or local ShareSafe service, or continue without scanning only if you trust the recipient and file contents.",
       detailsTitle: "Connection Details",
       detailsHtml: `
-        <div style="margin-bottom: 4px;"><strong>Engine Endpoint:</strong> <code style="font-family:${MONO_STACK}; background:#FFFFFF; padding:2px 6px; border-radius:4px; border:1px solid ${TOKENS.border}; color:${TOKENS.inkPrimary};">http://127.0.0.1:5000</code></div>
-        <div><strong>Diagnostic:</strong> ${escapeHtml(errMsg || "Local ShareSafe service is not running (run python app.py).")}</div>
+        <div style="margin-bottom: 4px;"><strong>Engine Endpoints:</strong> <code style="font-family:${MONO_STACK}; background:#FFFFFF; padding:2px 6px; border-radius:4px; border:1px solid ${TOKENS.border}; color:${TOKENS.inkPrimary};">http://127.0.0.1:5000</code> &rarr; <code style="font-family:${MONO_STACK}; background:#FFFFFF; padding:2px 6px; border-radius:4px; border:1px solid ${TOKENS.border}; color:${TOKENS.inkPrimary};">mitangiguptasharesafe.vercel.app</code></div>
+        <div><strong>Diagnostic:</strong> ${escapeHtml(errMsg || "Both local (:5000) and Vercel cloud engines could not be reached.")}</div>
       `,
       primaryLabel: "Cancel Attachment (Recommended)",
       primaryBg: TOKENS.inkPrimary,

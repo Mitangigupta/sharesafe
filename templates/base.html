@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link id="mainStylesheet" rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=5.0.0" onerror="this.onerror=null;this.href='/static/css/style.css?t=' + Date.now();">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/about_nav.css') }}?v=1.0.0">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23C96D67' d='M12 2L4 5v6c0 5.55 3.42 10.74 8 12 4.58-1.26 8-6.45 8-12V5l-8-3z'/></svg>">
 </head>
 <body class="sharesafe-theme">
@@ -30,47 +31,12 @@
                 </div>
             </a>
 
-            <!-- Central Minimalist Command Bar -->
-            <div class="nav-search-box" onclick="triggerFilePicker()" role="button" tabindex="0" aria-label="Quick scan command">
-                <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                <span class="search-placeholder">Audit documents, identity credentials, QR payloads...</span>
-                <kbd class="kbd-shortcut">/</kbd>
-            </div>
-
-            <!-- Navigation Links Menu (Five Clickable Information Pages) -->
-            <div class="nav-links-menu" id="navLinksMenu">
-                <a href="/problem-statement" class="nav-page-link {{ 'active' if active_page == 'problem-statement' else '' }}" title="Problem Statement: The threat of accidental data exposure">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                    <span>Problem Statement</span>
-                </a>
-                <a href="/proposed-solution" class="nav-page-link {{ 'active' if active_page == 'proposed-solution' else '' }}" title="Proposed Solution: Document privacy protection & AI assistance">
-                    <i class="fa-solid fa-microchip"></i>
-                    <span>Proposed Solution</span>
-                </a>
-                <a href="/objectives" class="nav-page-link {{ 'active' if active_page == 'objectives' else '' }}" title="Objectives: SMART project outcomes">
-                    <i class="fa-solid fa-bullseye"></i>
-                    <span>Objectives</span>
-                </a>
-                <a href="/architecture-design" class="nav-page-link {{ 'active' if active_page == 'architecture-design' else '' }}" title="Architecture Design: System & security engineering">
-                    <i class="fa-solid fa-network-wired"></i>
-                    <span>Architecture Design</span>
-                </a>
-                <a href="/extension" class="nav-page-link {{ 'active' if active_page == 'extension' else '' }}" title="Browser Extension: Real-time web & text privacy guard">
-                    <i class="fa-solid fa-puzzle-piece"></i>
-                    <span>Browser Extension</span>
-                </a>
-                <a href="/next-milestones" class="nav-page-link {{ 'active' if active_page == 'next-milestones' else '' }}" title="Next Milestones: Strategic project roadmap">
-                    <i class="fa-solid fa-flag-checkered"></i>
-                    <span>Next Milestones</span>
-                </a>
-            </div>
-
-            <!-- Mobile Navigation Toggle -->
-            <button type="button" class="nav-mobile-toggle" id="navMobileToggle" onclick="toggleMobileNav()" aria-label="Toggle navigation links" aria-expanded="false">
-                <i class="fa-solid fa-bars"></i>
-            </button>
-
+            <!-- Top Navigation -->
             <div class="nav-actions">
+                <a href="/about" class="nav-page-link nav-about-link {{ 'active' if active_page in ['about', 'problem-statement', 'proposed-solution', 'objectives', 'architecture-design', 'extension', 'next-milestones'] else '' }}" title="About ShareSafe: Project overview, architecture, extension &amp; roadmap">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>About</span>
+                </a>
                 <div class="nav-status-pill" title="Processing occurs in ephemeral RAM; no data is stored or transmitted.">
                     <span class="status-pulse-dot {{ 'status-live' if ocr_status and ocr_status.available else 'status-ready' }}"></span>
                     <span class="status-label">Local Processing</span>

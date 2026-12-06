@@ -213,6 +213,11 @@ def index():
     ]
     return render_template('index.html', ocr_status=ocr_status, samples=samples, active_page='home')
 
+@app.route('/about')
+def about():
+    ocr_status = ocr_engine.get_status()
+    return render_template('about.html', active_page='about', ocr_status=ocr_status)
+
 @app.route('/problem-statement')
 def problem_statement():
     ocr_status = ocr_engine.get_status()

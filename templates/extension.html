@@ -9,6 +9,8 @@
         <div class="info-breadcrumb-inner">
             <a href="/" class="breadcrumb-link"><i class="fa-solid fa-house"></i> Home</a>
             <span class="breadcrumb-sep">/</span>
+            <a href="/about" class="breadcrumb-link">About</a>
+            <span class="breadcrumb-sep">/</span>
             <span class="breadcrumb-current">Browser Extension</span>
         </div>
         <div class="breadcrumb-meta-chips">
@@ -28,14 +30,14 @@
             ShareSafe <span class="teal-gradient-text">Browser Extension</span>
         </h1>
         <p class="info-hero-lead" style="max-width: 820px;">
-            A lightweight, client-side privacy guard built on Chromium Manifest V3. While the Web Studio provides deep document rasterization, QR threat inspection, and cryptographic audit proofs, the Browser Extension delivers real-time sensitive data detection, Gmail/WhatsApp draft scanning, and automated pre-upload file screening directly within your browser.
+            A lightweight, client-side privacy guard built on Chromium Manifest V3. While the Web Studio provides deep document rasterization, QR threat inspection, and cryptographic audit proofs, the Browser Extension delivers automated pre-upload attachment screening and redaction directly within Gmail and WhatsApp Web.
         </p>
 
         <!-- Secondary Download & Setup Utility Bar -->
         <div class="extension-hero-actions" style="margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
             <a href="{{ url_for('download_extension_zip') }}" class="btn-extension-primary" style="padding: 9px 16px; font-size: 0.88rem;" title="Download ShareSafe Extension Package">
                 <i class="fa-solid fa-download"></i>
-                <span>Download Extension Package (.zip) &bull; v1.2.0</span>
+                <span>Download Extension Package (.zip) &bull; v1.3.2</span>
             </a>
             <button type="button" class="btn-extension-secondary" onclick="toggleInstallGuide()" id="btnToggleInstall" style="padding: 9px 14px; font-size: 0.85rem;" title="Toggle step-by-step setup guide">
                 <i class="fa-solid fa-terminal"></i>
@@ -96,6 +98,77 @@
     <!-- Main Content Body: Laser-Focused on Actual Functionality Showcase -->
     <div class="info-content-grid">
 
+        <!-- ✦ What's New in v1.3.1 Banner -->
+        <div style="background: linear-gradient(135deg, #FDF1EE 0%, #FFF8F5 100%); border: 1px solid #F8DCD6; border-radius: 14px; padding: 18px 20px; margin-bottom: 24px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px;">
+            <div style="flex: 1; min-width: 220px;">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                    <span style="background: #C65A4A; color: #FFFFFF; font-size: 10px; font-weight: 800; letter-spacing: 0.5px; padding: 2px 8px; border-radius: 999px; text-transform: uppercase;">NEW</span>
+                    <span style="font-size: 1rem; font-weight: 700; color: var(--ink-primary);">What's New in v1.3.2</span>
+                    <span style="font-size: 0.75rem; color: var(--ink-muted);">— Dec 2026</span>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
+                    <div style="background: #FFFFFF; border: 1px solid #F1E8E0; border-radius: 10px; padding: 10px 12px;">
+                        <div style="font-size: 0.8rem; font-weight: 700; color: #2A2A2A; margin-bottom: 3px;">
+                            <i class="fa-solid fa-cloud" style="color: #C65A4A;"></i> &nbsp;Vercel Cloud Fallback
+                        </div>
+                        <div style="font-size: 0.75rem; color: var(--ink-secondary); line-height: 1.4;">When local server is offline, the extension automatically switches to the live Vercel deployment across popup scans and attachment protection — zero manual configuration needed.</div>
+                    </div>
+                    <div style="background: #FFFFFF; border: 1px solid #F1E8E0; border-radius: 10px; padding: 10px 12px;">
+                        <div style="font-size: 0.8rem; font-weight: 700; color: #2A2A2A; margin-bottom: 3px;">
+                            <i class="fa-solid fa-plug-circle-xmark" style="color: #C65A4A;"></i> &nbsp;Offline Mode Banner
+                        </div>
+                        <div style="font-size: 0.75rem; color: var(--ink-secondary); line-height: 1.4;">A live animated banner appears when both servers are unreachable, showing client-side scan is still active with a direct link to the cloud.</div>
+                    </div>
+                    <div style="background: #FFFFFF; border: 1px solid #F1E8E0; border-radius: 10px; padding: 10px 12px;">
+                        <div style="font-size: 0.8rem; font-weight: 700; color: #2A2A2A; margin-bottom: 3px;">
+                            <i class="fa-solid fa-magnifying-glass-plus" style="color: #C65A4A;"></i> &nbsp;4 New Detection Patterns
+                        </div>
+                        <div style="font-size: 0.75rem; color: var(--ink-secondary); line-height: 1.4;">Client-side offline engine now detects <strong>IFSC bank codes</strong>, <strong>UPI/VPA addresses</strong>, <strong>public IP addresses</strong>, and <strong>Indian passport numbers</strong>.</div>
+                    </div>
+                    <div style="background: #FFFFFF; border: 1px solid #F1E8E0; border-radius: 10px; padding: 10px 12px;">
+                        <div style="font-size: 0.8rem; font-weight: 700; color: #2A2A2A; margin-bottom: 3px;">
+                            <i class="fa-solid fa-bug-slash" style="color: var(--sage-primary);"></i> &nbsp;Redaction &amp; UI Fixes
+                        </div>
+                        <div style="font-size: 0.75rem; color: var(--ink-secondary); line-height: 1.4;">Fixed manual redaction box alignment &amp; overlay handling in Draw mode, drag-hover background, and automatic active-server Web Studio linking.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ✦ At-a-Glance Stat Strip -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 24px;">
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-stone); border-radius: 12px; padding: 14px 16px; text-align: center;">
+                <div style="font-size: 1.6rem; font-weight: 800; color: var(--coral-primary); font-family: var(--font-mono);">10</div>
+                <div style="font-size: 0.72rem; font-weight: 600; color: var(--ink-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px;">Detection Patterns</div>
+                <div style="font-size: 0.68rem; color: var(--ink-muted); margin-top: 2px;">Client-side, offline</div>
+            </div>
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-stone); border-radius: 12px; padding: 14px 16px; text-align: center;">
+                <div style="font-size: 1.6rem; font-weight: 800; color: var(--coral-primary); font-family: var(--font-mono);">2</div>
+                <div style="font-size: 0.72rem; font-weight: 600; color: var(--ink-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px;">Platforms</div>
+                <div style="font-size: 0.68rem; color: var(--ink-muted); margin-top: 2px;">Gmail &bull; WhatsApp</div>
+            </div>
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-stone); border-radius: 12px; padding: 14px 16px; text-align: center;">
+                <div style="font-size: 1.6rem; font-weight: 800; color: var(--sage-primary); font-family: var(--font-mono);">0</div>
+                <div style="font-size: 0.72rem; font-weight: 600; color: var(--ink-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px;">Text Stream Leakage</div>
+                <div style="font-size: 0.68rem; color: var(--ink-muted); margin-top: 2px;">Burn-in redaction</div>
+            </div>
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-stone); border-radius: 12px; padding: 14px 16px; text-align: center;">
+                <div style="font-size: 1.6rem; font-weight: 800; color: var(--coral-primary); font-family: var(--font-mono);">MV3</div>
+                <div style="font-size: 0.72rem; font-weight: 600; color: var(--ink-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px;">Manifest Version</div>
+                <div style="font-size: 0.68rem; color: var(--ink-muted); margin-top: 2px;">Chrome &bull; Edge</div>
+            </div>
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-stone); border-radius: 12px; padding: 14px 16px; text-align: center;">
+                <div style="font-size: 1.6rem; font-weight: 800; color: var(--sage-primary); font-family: var(--font-mono);">3</div>
+                <div style="font-size: 0.72rem; font-weight: 600; color: var(--ink-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px;">Fallback Layers</div>
+                <div style="font-size: 0.68rem; color: var(--ink-muted); margin-top: 2px;">Local → Vercel → Offline</div>
+            </div>
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-stone); border-radius: 12px; padding: 14px 16px; text-align: center;">
+                <div style="font-size: 1.6rem; font-weight: 800; color: var(--coral-primary); font-family: var(--font-mono);">v1.3.2</div>
+                <div style="font-size: 0.72rem; font-weight: 600; color: var(--ink-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px;">Current Version</div>
+                <div style="font-size: 0.68rem; color: var(--ink-muted); margin-top: 2px;">Dec 2026 release</div>
+            </div>
+        </div>
+
         <!-- Core Functional Showcase Section -->
         <section class="info-card section-card" style="margin-bottom: 24px;">
             <div class="card-header-line">
@@ -130,6 +203,10 @@
                         <button type="button" class="btn-extension-secondary" onclick="loadSamplePreset('clean')" id="btnPresetClean" style="padding: 6px 12px; font-size: 0.8rem;">
                             <span>4. Clean Text (Zero Findings)</span>
                         </button>
+                        <button type="button" class="btn-extension-secondary" onclick="loadSamplePreset('newpatterns')" id="btnPresetNewpatterns" style="padding: 6px 12px; font-size: 0.8rem; border-color: var(--sage-border); background: var(--sage-soft); color: var(--sage-primary); font-weight: 600;">
+                            <i class="fa-solid fa-star" style="font-size: 0.7rem;"></i>
+                            <span>5. New v1.3.1 (IFSC, UPI, Passport)</span>
+                        </button>
                     </div>
                 </div>
 
@@ -144,7 +221,7 @@
                                 <span class="ext-mockup-dot dot-green"></span>
                             </div>
                             <span>ShareSafe Extension &bull; Popup Interface</span>
-                            <span style="font-size: 0.7rem; color: var(--ink-muted);">v1.2.0 (MV3)</span>
+                            <span style="font-size: 0.7rem; color: var(--ink-muted);">v1.3.2 (MV3)</span>
                         </div>
 
                         <div class="ext-popup-body">
@@ -353,7 +430,7 @@
                                 <span style="font-size: 0.92rem; font-weight: 700; color: var(--ink-primary);">One Ecosystem &bull; Two Complementary Interfaces</span>
                             </div>
                             <p style="font-size: 0.82rem; color: var(--ink-secondary); line-height: 1.5; margin: 0 0 10px 0;">
-                                <strong>Web Studio</strong> provides deep document auditing, destructive raster burn-in, QR forensics, and SHA-256 audit certificates. <strong>Browser Extension</strong> provides real-time in-situ draft and selection protection. Both share the exact same sovereign Python core.
+                                <strong>Web Studio</strong> provides deep document auditing, destructive raster burn-in, QR forensics, and SHA-256 audit certificates. <strong>Browser Extension</strong> extends pre-upload attachment screening and redaction to supported platforms such as Gmail and WhatsApp Web. Both share the exact same sovereign Python core.
                             </p>
                             <a href="/architecture-design" style="font-size: 0.8rem; font-weight: 700; color: var(--coral-primary); text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
                                 <span>Explore Unified Architecture &amp; Data Flow</span>
@@ -509,6 +586,49 @@
             sanitizedText: "Please find attached the slides and project bibliography for tomorrow afternoon seminar presentation. Looking forward to discussing the research findings.",
             findings: [],
             assistant: []
+        },
+        newpatterns: {
+            name: "New v1.3.1 Detection Patterns Demo",
+            context: "academic",
+            platform: "WhatsApp Web",
+            platformStatus: "Financial message draft",
+            riskLevel: "CRITICAL",
+            riskScore: 90,
+            riskPillClass: "ext-risk-pill-critical",
+            riskMsg: "Indian passport, IFSC bank code, and UPI payment address detected — all new v1.3.1 offline patterns.",
+            beforeRaw: 'Transfer Rs. 5000 to UPI <span style="background: #FCE8E7; color: #A74440; padding: 1px 4px; border-radius: 3px; font-weight: 700;">priya.sharma@paytm</span> (IFSC: <span style="background: #FCE8E7; color: #A74440; padding: 1px 4px; border-radius: 3px; font-weight: 700;">HDFC0001234</span>). Passport: <span style="background: #FCE8E7; color: #A74440; padding: 1px 4px; border-radius: 3px; font-weight: 700;">J1234567</span>.',
+            afterRaw: 'Transfer Rs. 5000 to UPI <span style="background: var(--sage-soft); color: var(--sage-primary); padding: 1px 4px; border-radius: 3px; font-weight: 700;">[REDACTED_UPI]</span> (IFSC: <span style="background: var(--sage-soft); color: var(--sage-primary); padding: 1px 4px; border-radius: 3px; font-weight: 700;">[REDACTED_IFSC]</span>). Passport: <span style="background: var(--sage-soft); color: var(--sage-primary); padding: 1px 4px; border-radius: 3px; font-weight: 700;">[REDACTED_PASSPORT]</span>.',
+            sanitizedText: "Transfer Rs. 5000 to UPI [REDACTED_UPI] (IFSC: [REDACTED_IFSC]). Passport: [REDACTED_PASSPORT].",
+            findings: [
+                {
+                    name: "Indian Passport Number",
+                    badge: "CRITICAL",
+                    badgeClass: "ext-badge-critical",
+                    masked: "J*******",
+                    detail: "ICAO-format Indian Passport — New in v1.3.1 offline engine"
+                },
+                {
+                    name: "UPI Virtual Payment Address",
+                    badge: "HIGH",
+                    badgeClass: "ext-badge-high",
+                    masked: "***@paytm",
+                    detail: "NPCI UPI identifier — directly linked to bank account — New in v1.3.1"
+                },
+                {
+                    name: "IFSC Bank Code",
+                    badge: "MEDIUM",
+                    badgeClass: "ext-badge-medium",
+                    masked: "HDFC0XXXXXX",
+                    detail: "RBI-issued branch identifier — links to bank account location — New in v1.3.1"
+                }
+            ],
+            assistant: [
+                {
+                    title: "DPDP Act 2023: Payment & Identity Exposure",
+                    priority: "REDACT",
+                    body: "UPI VPA directly maps to a bank account. Combined with an IFSC and passport, this draft exposes full financial identity. All three patterns are detected client-side even when offline."
+                }
+            ]
         }
     };
 
